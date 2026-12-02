@@ -5,16 +5,17 @@
 // =============================================
 import { useId, useState, type ReactNode } from "react";
 import { Check, ExternalLink } from "lucide-react";
+import { motion } from "motion/react";
 import { affiliateLinks, type AffiliateKey } from "@/config/affiliateLinks";
 import { fmt } from "@/lib/format";
 
 /** 白いカード */
 export function Card({ title, icon, children, className = "" }: { title?: string; icon?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-2xl border border-line bg-surface/90 p-5 shadow-lg shadow-black/25 ring-1 ring-white/[0.03] sm:p-6 ${className}`}>
+    <section className={`rounded-2xl border border-white/10 bg-surface/75 p-5 shadow-xl shadow-black/25 ring-1 ring-white/[0.04] backdrop-blur-md sm:p-6 ${className}`}>
       {title && (
         <h3 className="mb-4 flex items-center gap-2 text-lg font-bold text-ink">
-          {icon && <span className="text-accent">{icon}</span>}
+          {icon && <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent-soft text-accent">{icon}</span>}
           {title}
         </h3>
       )}
@@ -31,7 +32,16 @@ export function Big({ label, value, unit, sub, tone = "emerald" }: { label: stri
     <div className={`rounded-2xl border p-5 ${bg}`} aria-live="polite">
       <p className="text-sm font-bold text-ink-2">{label}</p>
       <p className={`num mt-1 text-4xl font-bold tracking-tight sm:text-5xl ${fg}`}>
-        {value}
+        {/* 数字が変わるたびに、少しだけ「ポン」と動かして変化に気づきやすくする */}
+        <motion.span
+          key={value}
+          className="inline-block origin-left"
+          initial={{ scale: 0.96, y: 3 }}
+          animate={{ scale: 1, y: 0 }}
+          transition={{ type: "spring", stiffness: 520, damping: 30 }}
+        >
+          {value}
+        </motion.span>
         {unit && <span className="ml-1 text-lg font-bold">{unit}</span>}
       </p>
       {sub && <div className="mt-2 text-sm text-ink-2">{sub}</div>}
@@ -53,7 +63,7 @@ export function Pills<T extends string>({ label, value, options, onChange }: { l
               type="button"
               aria-pressed={on}
               onClick={() => onChange(o.value)}
-              className={`min-h-11 rounded-full border-2 px-4 py-2 text-sm font-medium transition-colors ${
+              className={`min-h-11 rounded-full border-2 px-4 py-2 text-sm font-medium transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97] ${
                 on ? "border-emerald-600 bg-emerald-600 text-white" : "border-line bg-surface text-ink hover:border-emerald-300"
               }`}
             >
@@ -91,7 +101,7 @@ export function MultiPills<T extends string>({ label, value, options, onChange, 
               type="button"
               aria-pressed={on}
               onClick={() => toggle(o.value)}
-              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 px-4 py-2 text-sm font-medium transition-colors ${
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 px-4 py-2 text-sm font-medium transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97] ${
                 on ? "border-emerald-600 bg-emerald-600 text-white" : "border-line bg-surface text-ink hover:border-emerald-300"
               }`}
             >
@@ -197,7 +207,7 @@ export function OutButton({ link, children, variant = "solid" }: { link: Affilia
       href={l.url}
       target="_blank"
       rel={l.isAffiliate ? "sponsored noopener" : "noopener"}
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-center text-sm font-bold transition-colors ${
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-center text-sm font-bold transition-[color,background-color,transform] duration-150 active:scale-[0.97] ${
         variant === "solid" ? "bg-emerald-600 text-white hover:bg-emerald-700" : "border-2 border-emerald-600 text-accent hover:bg-accent-soft"
       }`}
     >

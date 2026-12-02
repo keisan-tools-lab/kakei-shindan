@@ -3,7 +3,8 @@
 // =============================================
 // 5つのステップを順番に進む「ウィザード」
 // =============================================
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import { StoreProvider, useStore } from "@/lib/store";
 import { STEPS, StepBar } from "./StepBar";
@@ -26,8 +27,11 @@ function Inner() {
   const { state, update, reset, restored } = useStore();
   const top = useRef<HTMLDivElement>(null);
   const step = Math.min(5, Math.max(1, state.step));
+  // 進む(1)か戻る(-1)かで、切り替えの動きの向きを変える
+  const [dir, setDir] = useState(1);
 
   const go = (n: number) => {
+    setDir(n >= step ? 1 : -1);
     update((d) => { d.step = n; });
     top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -45,13 +49,31 @@ function Inner() {
         </div>
       )}
 
-      <h2 className="mt-6 mb-4 text-xl font-bold text-ink sm:text-2xl">{TITLES[step - 1]}</h2>
+      <AnimatePresence mode="wait" initial={false} custom={dir}>
+        <motion.div
+          key={step}
+          custom={dir}
+          variants={{
+            enter: (d: number) => ({ opacity: 0, x: 24 * d }),
+            show: { opacity: 1, x: 0, transition: { duration: 0.28, ease: [0.2, 0.8, 0.2, 1] } },
+            leave: (d: number) => ({ opacity: 0, x: -16 * d, transition: { duration: 0.16, ease: "easeIn" } }),
+          }}
+          initial="enter"
+          animate="show"
+          exit="leave"
+        >
+          <p className="mt-6 text-xs font-bold tracking-wider text-accent">
+            ステップ <span className="num text-sm">{step}</span> / 5
+          </p>
+          <h2 className="mt-1 mb-4 text-xl font-bold text-ink sm:text-2xl">{TITLES[step - 1]}</h2>
 
-      {step === 1 && <Step1Profile />}
-      {step === 2 && <Step2Fixed />}
-      {step === 3 && <Step3Points />}
-      {step === 4 && <Step4Tax />}
-      {step === 5 && <Step5Future />}
+          {step === 1 && <Step1Profile />}
+          {step === 2 && <Step2Fixed />}
+          {step === 3 && <Step3Points />}
+          {step === 4 && <Step4Tax />}
+          {step === 5 && <Step5Future />}
+        </motion.div>
+      </AnimatePresence>
 
       <div className="mt-6 flex items-center justify-between gap-3">
         {step > 1 ? (
@@ -60,9 +82,16 @@ function Inner() {
           </button>
         ) : <span />}
         {step < 5 ? (
-          <button type="button" onClick={() => go(step + 1)} className="inline-flex min-h-12 items-center gap-1 rounded-xl bg-navy-btn px-6 font-bold text-white hover:bg-navy-btn-hover">
-            次へ：{STEPS[step].short} <ChevronRight size={18} aria-hidden />
-          </button>
+          <motion.button
+            type="button"
+            onClick={() => go(step + 1)}
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.97 }}
+            className="group inline-flex min-h-12 items-center gap-1 rounded-xl bg-emerald-600 px-6 font-bold text-white shadow-lg shadow-emerald-900/40 transition-colors hover:bg-emerald-500"
+          >
+            次へ：{STEPS[step].short}
+            <ChevronRight size={18} aria-hidden className="transition-transform group-hover:translate-x-0.5" />
+          </motion.button>
         ) : (
           <button type="button" onClick={() => go(1)} className="inline-flex min-h-12 items-center gap-1 rounded-xl border-2 border-line-strong px-4 font-bold text-ink hover:bg-surface-2">
             <RotateCcw size={16} aria-hidden /> ステップ1から見直す
@@ -77,8 +106,11 @@ function Inner() {
 
 export function Wizard() {
   return (
-    <StoreProvider>
-      <Inner />
-    </StoreProvider>
+    // reducedMotion="user"：スマホなどで「動きを減らす」にしている人には動かさない
+    <MotionConfig reducedMotion="user">
+      <StoreProvider>
+        <Inner />
+      </StoreProvider>
+    </MotionConfig>
   );
 }

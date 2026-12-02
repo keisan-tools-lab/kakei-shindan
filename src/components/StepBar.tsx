@@ -22,7 +22,7 @@ export function StepBar({ step, onSelect }: { step: number; onSelect: (n: number
               {i > 0 && (
                 <span
                   aria-hidden
-                  className={`absolute right-1/2 top-5 h-0.5 w-full -translate-y-1/2 ${n <= step ? "bg-emerald-500" : "bg-line"}`}
+                  className={`absolute right-1/2 top-5 h-0.5 w-full -translate-y-1/2 transition-colors duration-500 ${n <= step ? "bg-emerald-500" : "bg-line"}`}
                 />
               )}
               <button
@@ -30,9 +30,9 @@ export function StepBar({ step, onSelect }: { step: number; onSelect: (n: number
                 onClick={() => onSelect(n)}
                 aria-current={now ? "step" : undefined}
                 aria-label={`ステップ${n}：${short}`}
-                className={`relative z-10 grid h-10 w-10 place-items-center rounded-full border-2 transition-colors ${
+                className={`relative z-10 grid h-10 w-10 place-items-center rounded-full border-2 transition-[color,background-color,border-color,box-shadow] duration-300 ${
                   now
-                    ? "border-emerald-600 bg-emerald-600 text-white"
+                    ? "border-emerald-500 bg-emerald-600 text-white shadow-[0_0_0_6px_rgb(16_185_129/0.18)]"
                     : done
                       ? "border-emerald-500 bg-accent-soft text-accent"
                       : "border-line-strong bg-surface text-muted"
